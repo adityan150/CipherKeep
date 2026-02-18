@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: cipherkeep-postgres
+
+    environment:
+      POSTGRES_DB: CipherKeep
+      POSTGRES_USER: cipheruser
+      POSTGRES_PASSWORD: cipherpass
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    restart: on-failure:3
+
+  app:
+    build: .
+    container_name: cipherkeep-app
+
+    depends_on:
+      - postgres
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      DB_USER: cipheruser
+      DB_PASSWORD: cipherpass
+      APP_REPORT_EXPORT_DIR: /reports
+
+    volumes:
+      - ./reports:/reports
+
+    restart: on-failure:3
+
+volumes:
+  postgres_data:
